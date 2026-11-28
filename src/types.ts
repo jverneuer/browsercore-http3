@@ -61,7 +61,7 @@ export type QuicCloseReason =
 
 /**
  * The QUIC connection abstraction HTTP/3 requires. Implemented by the
- * (future) `@browsercore/quic` package; injected here so HTTP/3 stays
+ * `@browsercore/quic` package; injected here so HTTP/3 stays
  * testable with a fake QUIC connection and has no dependency on QUIC internals.
  */
 export interface QuicConnection {

@@ -317,14 +317,14 @@ export class Http3ConnectionImpl implements Http3Connection {
     }
 
     /**
-     * Ensure the decoder's Insert Count meets `ric` by draining buffered
-     * encoder-stream bytes. For static-only blocks (RIC=0) this is a no-op.
+     * Ensure the decoder's Insert Count meets the given required insert
+     * count (RIC) by draining buffered encoder-stream bytes. For
+     * static-only blocks (RIC=0) this is a no-op.
      */
-    private ensureDecoderState(ric: number): void {
+    private ensureDecoderState(_ric: number): void {
         // The peer's encoder stream is drained by the encoder-stream read loop;
         // here we simply rely on it having run. For RIC>0 in dynamic-table
         // scenarios, the read loop keeps the decoder current.
-        void ric;
     }
 
     /**
@@ -401,8 +401,9 @@ export class Http3ConnectionImpl implements Http3Connection {
      *     table may grow) and emit a Set Capacity instruction on the encoder
      *     stream so the peer's decoder learns the new capacity.
      *   - QPACK_BLOCKED_STREAMS: flow-control hint for the encoder — how many
-     *     streams the peer will tolerate being blocked on RIC. We record it;
-     *     enforcement is encoder-side.
+     *     streams the peer tolerates being blocked on RIC. This connection
+     *     does not enforce the hint (a production encoder would pace
+     *     dynamic-table inserts with it), so the value is ignored here.
      */
     private applyPeerSettings(peerSettings: Http3SettingsMap): void {
         const peerMaxCapacity = peerSettings[Http3Settings.QPACK_MAX_TABLE_CAPACITY];
@@ -411,13 +412,6 @@ export class Http3ConnectionImpl implements Http3Connection {
             // returns the Set Capacity instruction bytes — write them to the
             // encoder stream so the peer's decoder learns the new capacity.
             this.writeEncoderStream(this.qpackEnc.setEncoderCapacity(peerMaxCapacity));
-        }
-        const peerBlockedStreams = peerSettings[Http3Settings.QPACK_BLOCKED_STREAMS];
-        if (peerBlockedStreams !== undefined) {
-            // Flow-control hint: the peer will tolerate at most this many
-            // streams blocked on RIC. A production encoder would use this to
-            // pace dynamic-table inserts. We record it for completeness.
-            void peerBlockedStreams;
         }
     }
 
@@ -508,15 +502,15 @@ export class Http3ConnectionImpl implements Http3Connection {
     /**
      * Handle a Section Acknowledgment from the peer: the peer's decoder has
      * fully processed all dynamic-table inserts up to the acknowledged count
-     * for the given stream. We forward the ack to the encoder so it can use
-     * post-base references for those entries and free acknowledged state.
+     * for the given stream. The instruction is consumed to keep the
+     * decoder-stream parse total; this connection keeps no per-stream
+     * encoder bookkeeping, so the stream id is intentionally unused here.
      */
     private onSectionAcknowledgment(_streamId: bigint): void {
-        // The peer has acknowledged up to the current insert count. The
-        // QpackEncoder does not yet expose per-stream bookkeeping, so we simply
-        // note that an ack arrived. A production implementation would track
-        // acknowledged insert counts per stream.
-        void _streamId;
+        // No per-stream bookkeeping: neither this connection nor QpackEncoder
+        // tracks acknowledged inserts per stream (QpackEncoder accounts only
+        // a cumulative acknowledged insert count, in its own
+        // consumeDecoderStream path).
     }
 
     /**
@@ -530,10 +524,14 @@ export class Http3ConnectionImpl implements Http3Connection {
     /**
      * Handle an Insert Count Increment from the peer: the peer acknowledges
      * receiving our encoder's dynamic-table inserts up to the given count.
-     * We forward to the encoder so it can free acknowledged entries.
+     * The instruction is consumed to keep the decoder-stream parse total;
+     * this connection keeps no encoder-side accounting, so the increment is
+     * intentionally unused here.
      */
     private onInsertCountIncrement(_increment: number): void {
-        void _increment;
+        // No encoder bookkeeping: QpackEncoder accounts the acknowledged
+        // insert count only in its own consumeDecoderStream path, which this
+        // connection does not use.
     }
 
     /**

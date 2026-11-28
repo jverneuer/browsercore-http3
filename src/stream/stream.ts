@@ -159,9 +159,7 @@ function concatBytes(parts: readonly Bytes[]): Bytes {
 }
 
 /** Placeholder header decoder replaced by the connection via setHeaderDecoder. */
-const defaultHeaderDecoder: HeaderDecoder = (block, streamId) => {
-    void block;
-    void streamId;
+const defaultHeaderDecoder: HeaderDecoder = (_block, _streamId) => {
     throw new Error("stream manager: no header decoder set");
 };
 
