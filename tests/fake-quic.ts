@@ -8,7 +8,7 @@
  * writes, matching real QUIC streams. The server face is driven by a script
  * that completes the handshake and responds to each request with a 200.
  *
- * This is the contract the future `@browsercore/quic` package must satisfy.
+ * This is the same contract the `@browsercore/quic` package satisfies.
  */
 
 import type { Bytes, QuicConnection, QuicStream } from "../src/types.js";
