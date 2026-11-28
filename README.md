@@ -120,17 +120,16 @@ pattern**: the `QuicConnection` interface (`src/types.ts`) is a *structural*
 contract (no `@browsercore/quic` import anywhere in `src/`), proven by an
 end-to-end suite that swaps the real QUIC layer for `tests/fake-quic.ts` and
 drives full request/response, push, QPACK, and GOAWAY flows over it
-(`tests/http3.e2e.test.ts`, `tests/push.e2e.test.ts`). A future concrete
-`@browsercore/quic` that satisfies the same shape drops in without touching
-protocol code. When another package needs to prove that an injected dependency
+(`tests/http3.e2e.test.ts`, `tests/push.e2e.test.ts`). The concrete
+`@browsercore/quic` package satisfies the same shape and drops in without
+touching protocol code. When another package needs to prove that an injected dependency
 can be swapped for an independent implementation, this is the pattern to copy:
 structural interface in `types.ts`, zero imports of the implementation package,
 fake-implementation e2e proof in `tests/`.
 
-The injected seams (`events: EventProvider`, `clock: Clock`, the canonical
-contracts Clock since 0.1.9, replacing this package's former local disposer
-Clock) follow the same rule: no fallback, no platform globals in `src/`, all
-time and event backends supplied by the composition root.
+The injected seams (`events: EventProvider`, `clock: Clock`) follow the same
+rule: no fallback, no platform globals in `src/`, all time and event backends
+supplied by the composition root.
 
 ## Position in BrowserCore
 
