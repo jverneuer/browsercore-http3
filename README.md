@@ -1,6 +1,5 @@
 # @browsercore/http3
 
-
 [![npm version](https://img.shields.io/npm/v/@browsercore/http3)](https://www.npmjs.com/package/@browsercore/http3)
 [![CI](https://img.shields.io/github/actions/workflow/status/jverneuer/browsercore-http3/ci.yml?label=ci)](https://github.com/jverneuer/browsercore-http3/actions/workflows/ci.yml)
 
@@ -20,6 +19,17 @@ transport: it could be a real QUIC connection, a pipe, or a test double.
 - TCP, DNS, or sockets
 - HTTP/1.1 or HTTP/2
 - Browser fingerprints
+
+## Install
+
+```sh
+npm install @browsercore/http3
+```
+
+Install it directly when you already have a `QuicConnection` plus an
+`EventProvider` and a `Clock`. Otherwise start with
+[browsersmith](https://www.npmjs.com/package/browsersmith), the composition root
+that wires them together.
 
 ## Public API
 
@@ -64,8 +74,8 @@ await conn.close();
 | `QpackDecodeError` | class | Malformed QPACK block |
 | `SettingsAckTimeoutError` | class | SETTINGS ACK timed out |
 | `SettingsViolationError` | class | Peer violated our SETTINGS |
-| `ConnectionClosingError` | class | Connection closing — no new requests accepted |
-| `ConnectionClosedError` | class | Connection fully closed — in-flight requests rejected |
+| `ConnectionClosingError` | class | Connection closing: no new requests accepted |
+| `ConnectionClosedError` | class | Connection fully closed: in-flight requests rejected |
 | `Http3ConnectionImpl` | class | Concrete connection behind `connectHttp3()` |
 | `Http3Options` | interface | Options for `connectHttp3` (quic, events, clock, initialSettings, settingsAckTimeoutMs) |
 | `Http3Request` | interface | Request on a bidirectional stream (method, scheme, authority, path, headers, body) |
@@ -110,13 +120,13 @@ The only `@browsercore/*` runtime dependency is `@browsercore/contracts`, which
 supplies the `EventProvider` and canonical `Clock` interfaces. Both backends
 are injected at the composition root (`browsersmith`), and this package supplies
 no fallbacks and implements neither; `@browsercore/quic` and
-`@browsercore/transport` are devDependencies (reference only — nothing in
+`@browsercore/transport` are devDependencies (reference only: nothing in
 `src/` or `tests/` imports them).
 
 ## Contract conformance
 
-This package is the polyrepo's sanctioned **replacement-implementation proof
-pattern**: the `QuicConnection` interface (`src/types.ts`) is a *structural*
+This package is the polyrepo's sanctioned replacement-implementation proof
+pattern: the `QuicConnection` interface (`src/types.ts`) is a *structural*
 contract (no `@browsercore/quic` import anywhere in `src/`), proven by an
 end-to-end suite that swaps the real QUIC layer for `tests/fake-quic.ts` and
 drives full request/response, push, QPACK, and GOAWAY flows over it
@@ -149,7 +159,7 @@ Every higher networking layer communicates with the network exclusively through 
 
 ## Contributing
 
-Contributions are welcome: bug reports, reproductions, docs and code alike. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the full guide lives in the [browsersmith repo](https://github.com/jverneuer/browsersmith/blob/main/CONTRIBUTING.md). First timer? Check the [`good first issue`](https://github.com/jverneuer/browsercore-http3/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label. Security issues: [SECURITY.md](SECURITY.md), never a public issue.
+Contributions are welcome: bug reports, reproductions, docs and code alike. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the full guide lives in the [browsersmith repo](https://github.com/jverneuer/browsersmith/blob/main/CONTRIBUTING.md). New contributors can start with the [`good first issue`](https://github.com/jverneuer/browsercore-http3/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label. For security issues, use [SECURITY.md](SECURITY.md), never a public issue.
 
 ## License
 
