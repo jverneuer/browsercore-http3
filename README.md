@@ -5,17 +5,6 @@
 
 HTTP/3 framing + QPACK over QUIC streams.
 
-## Install
-
-```sh
-npm install @browsercore/http3
-```
-
-Install it directly when you already have a `QuicConnection` plus an
-`EventProvider` and a `Clock`. Otherwise start with
-[browsersmith](https://www.npmjs.com/package/browsersmith), the composition root
-that wires them together.
-
 ## Responsibility
 
 HTTP/3 frame parsing/serialization over typed QUIC streams, QPACK header
@@ -30,6 +19,17 @@ transport: it could be a real QUIC connection, a pipe, or a test double.
 - TCP, DNS, or sockets
 - HTTP/1.1 or HTTP/2
 - Browser fingerprints
+
+## Install
+
+```sh
+npm install @browsercore/http3
+```
+
+Install it directly when you already have a `QuicConnection` plus an
+`EventProvider` and a `Clock`. Otherwise start with
+[browsersmith](https://www.npmjs.com/package/browsersmith), the composition root
+that wires them together.
 
 ## Public API
 
